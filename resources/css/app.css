@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-ocean-950: #021a30;
+    --color-ocean-900: #032b4f;
+    --color-ocean-700: #006aa6;
+    --color-ocean-400: #21c4e8;
+    --color-sunset-500: #ff841f;
+}
+
+@layer base {
+    ::selection { background: #ff841f; color: white; }
+    body { overflow-x: hidden; }
+
+    /** Beri ruang agar anchor tidak tertutup header yang fixed. */
+    html { scroll-padding-top: 5rem; }
+}
+
+@layer components {
+    /**
+     * Hero setinggi satu layar penuh.
+     * `svh` dipakai agar di mobile tidak terpotong bar alamat browser;
+     * `vh` tetap ditulis lebih dulu sebagai cadangan untuk browser lama.
+     */
+    .hero { min-height: 100vh; min-height: 100svh; }
+    .site-wrap { @apply mx-auto w-full max-w-[1380px] px-5 sm:px-10 lg:px-16; }
+    .nav-link { @apply relative text-white/75 transition hover:text-white after:absolute after:-bottom-2 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all hover:after:w-full; }
+    .btn-primary { @apply inline-flex items-center gap-3 rounded-full bg-[#ff841f] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-white hover:text-[#032b4f] sm:gap-4 sm:px-6 sm:py-3.5 sm:text-sm; }
+    .eyebrow { @apply mb-4 text-[10px] font-bold uppercase tracking-[.2em] text-[#f06f13] sm:mb-5 sm:text-[11px]; }
+    .section-title { @apply font-display text-[1.75rem] font-medium leading-[1.05] tracking-[-.045em] text-[#062d4b] sm:text-4xl sm:leading-[1] lg:text-5xl; }
+    .section-title em { @apply font-normal text-[#f06f13]; }
+    .form-label { @apply mb-2 block text-xs font-bold text-[#143f5d]; }
+    .form-input { @apply w-full rounded-xl border border-[#006aa6]/20 bg-[#f7fbfd] px-4 py-3 text-sm text-[#062d4b] outline-none transition placeholder:text-[#86a1b3] focus:border-[#ff841f] focus:ring-2 focus:ring-[#ff841f]/15; }
+    .form-error { @apply mt-1 text-xs text-red-600; }
+    .btn-submit { @apply w-full rounded-full bg-[#006aa6] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#ff841f] disabled:cursor-wait disabled:opacity-60; }
+}
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-35%); } }
+.animate-marquee { animation: marquee 20s linear infinite; }
