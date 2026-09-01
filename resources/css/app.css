@@ -3,6 +3,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
 
 @theme {
     --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -20,6 +21,9 @@
 
     /** Beri ruang agar anchor tidak tertutup header yang fixed. */
     html { scroll-padding-top: 5rem; }
+
+    /** Sembunyikan elemen Alpine sampai komponennya selesai diinisialisasi. */
+    [x-cloak] { display: none !important; }
 }
 
 @layer components {
@@ -39,6 +43,43 @@
     .form-input { @apply w-full rounded-xl border border-[#006aa6]/20 bg-[#f7fbfd] px-4 py-3 text-sm text-[#062d4b] outline-none transition placeholder:text-[#86a1b3] focus:border-[#ff841f] focus:ring-2 focus:ring-[#ff841f]/15; }
     .form-error { @apply mt-1 text-xs text-red-600; }
     .btn-submit { @apply w-full rounded-full bg-[#006aa6] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#ff841f] disabled:cursor-wait disabled:opacity-60; }
+    .admin-label { @apply mb-2 block text-xs font-bold text-slate-600; }
+    .admin-input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#006aa6] focus:ring-2 focus:ring-[#006aa6]/10; }
+
+    /** Tombol sekunder di atas latar gelap (header landing page, hero auth). */
+    .btn-ghost { @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-white/45 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur transition hover:border-white hover:bg-white hover:text-[#032b4f] sm:px-5 sm:py-2.5 sm:text-sm; }
+
+    /** Panel dropdown putih: dipakai menu paket dan menu akun di header. */
+    .menu-panel { @apply absolute z-50 mt-3 overflow-hidden rounded-2xl border border-[#006aa6]/10 bg-white p-2 text-[#062d4b] shadow-2xl shadow-[#021a30]/25; }
+    .menu-item { @apply flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#062d4b] transition hover:bg-[#f4f8fa] hover:text-[#006aa6]; }
+
+    /** Baris menu pada panel navigasi mobile (latar gelap). */
+    .menu-item-dark { @apply flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white; }
+
+    /** Pil status booking / pembayaran. Warna diambil dari enum terkait. */
+    .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset; }
+
+    /** Navigasi portal traveler. */
+    .portal-link { @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white/70 transition hover:bg-white/10 hover:text-white; }
+    .portal-link-active { @apply bg-white text-[#032b4f] hover:bg-white hover:text-[#032b4f]; }
+
+    /** Kartu dan navigasi panel admin. */
+    .admin-card { @apply rounded-2xl border border-[#006aa6]/10 bg-white shadow-sm shadow-[#032b4f]/5; }
+    .admin-select { @apply w-full rounded-xl border border-slate-200 bg-white py-3 pl-4 pr-10 text-sm text-slate-800 outline-none transition focus:border-[#006aa6] focus:ring-2 focus:ring-[#006aa6]/10; }
+    .admin-hint { @apply mt-1.5 text-xs text-[#8aa2b3]; }
+
+    /** Tombol panel admin. */
+    .btn-admin { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#006aa6] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#032b4f] disabled:cursor-wait disabled:opacity-60; }
+    .btn-admin-accent { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#ff841f] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/10 transition hover:bg-[#f06f13]; }
+    .btn-admin-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#006aa6]/15 bg-white px-5 py-3 text-sm font-bold text-[#006aa6] transition hover:border-[#006aa6] hover:bg-[#006aa6] hover:text-white; }
+
+    /** Sel tabel panel admin. */
+    .admin-th { @apply p-4 text-left text-[11px] font-bold uppercase tracking-wider text-[#8aa2b3]; }
+    .admin-td { @apply p-4 align-top; }
+
+    .admin-nav-link { @apply flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition; }
+    .admin-nav-link-active { @apply bg-white text-[#032b4f] shadow-lg shadow-[#021a30]/30; }
+    .admin-nav-link-idle { @apply text-white/65 hover:bg-white/10 hover:text-white; }
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-35%); } }

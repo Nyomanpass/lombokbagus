@@ -2,8 +2,9 @@
 
 namespace App\Livewire;
 
-use App\Models\Booking;
 use App\Models\Tour;
+use App\Services\BookingManager;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class BookingForm extends Component
@@ -26,10 +27,28 @@ class BookingForm extends Component
 
     public function mount(): void
     {
-        $this->tour_id = (string) (Tour::where('is_featured', true)->value('id') ?? Tour::value('id') ?? '');
+        $requestedTour = Tour::query()->where('is_active', true)->whereKey(request('tour'))->value('id');
+
+        $this->tour_id = (string) ($requestedTour ?? Tour::where('is_featured', true)->value('id') ?? Tour::value('id') ?? '');
+
+        if ($user = auth()->user()) {
+            $this->name = $user->name;
+            $this->email = $user->email;
+            $this->phone = (string) ($user->phone ?? '');
+        }
     }
 
-    public function submit(): void
+    /**
+     * Dipicu tombol "Pesan paket ini" pada kartu paket di landing page.
+     */
+    #[On('select-tour')]
+    public function selectTour(int $tourId): void
+    {
+        $this->tour_id = (string) (Tour::query()->where('is_active', true)->whereKey($tourId)->value('id') ?? $this->tour_id);
+        $this->submitted = false;
+    }
+
+    public function submit(BookingManager $manager): mixed
     {
         $data = $this->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -41,14 +60,14 @@ class BookingForm extends Component
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        Booking::create($data);
-        $this->submitted = true;
-        $this->reset('name', 'email', 'phone', 'travel_date', 'notes');
-        $this->guests = 2;
+        [$booking, $token] = $manager->create($data, auth()->user());
+
+        return redirect()->route('guest.bookings.show', ['token' => $token])
+            ->with('success', "Booking {$booking->booking_code} berhasil dibuat. Tautan akses juga dikirim ke email Anda.");
     }
 
     public function render()
     {
-        return view('livewire.booking-form', ['tours' => Tour::orderByDesc('is_featured')->get()]);
+        return view('livewire.booking-form', ['tours' => Tour::where('is_active', true)->orderByDesc('is_featured')->get()]);
     }
 }

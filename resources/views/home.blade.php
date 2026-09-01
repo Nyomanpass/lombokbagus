@@ -14,25 +14,108 @@
 </head>
 <body class="bg-[#f4f8fa] text-[#062d4b] antialiased">
     <header
-        x-data="{ scrolled: false }"
+        x-data="{ scrolled: false, mobile: false, packages: false, account: false }"
         x-init="scrolled = window.scrollY > 40"
         @scroll.window="scrolled = window.scrollY > 40"
-        :class="scrolled ? 'bg-[#031f39]/85 shadow-lg shadow-[#021a30]/20 backdrop-blur-md' : 'bg-transparent'"
+        :class="(scrolled || mobile) ? 'bg-[#031f39]/90 shadow-lg shadow-[#021a30]/20 backdrop-blur-md' : 'bg-transparent'"
         class="fixed inset-x-0 top-0 z-50 transition duration-300"
     >
-        <nav class="site-wrap flex items-center justify-between gap-3 text-white transition-all duration-300" :class="scrolled ? 'h-16 sm:h-20' : 'h-20 sm:h-24'" aria-label="Navigasi utama">
+        <nav class="site-wrap flex items-center justify-between gap-3 text-white transition-all duration-300" :class="(scrolled || mobile) ? 'h-16 sm:h-20' : 'h-20 sm:h-24'" aria-label="Navigasi utama">
             <a href="#home" class="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight sm:gap-3 sm:text-xl">
                 <span class="grid size-8 place-items-center rounded-full border border-white/40 bg-white/10 text-xs backdrop-blur sm:size-9 sm:text-base">LB</span>
                 Lombok Bagus
             </a>
-            <div class="hidden items-center gap-8 text-sm font-medium md:flex">
-                <a class="nav-link" href="#experiences">Pengalaman</a>
+
+            <div class="hidden items-center gap-8 text-sm font-medium lg:flex">
+                <div class="relative" @mouseenter="packages = true" @mouseleave="packages = false" @click.outside="packages = false">
+                    <button type="button" @click="packages = !packages" :aria-expanded="packages ? 'true' : 'false'" class="nav-link flex items-center gap-2">
+                        Paket wisata <i class="fa-solid fa-chevron-down text-[10px] transition" :class="packages && 'rotate-180'" aria-hidden="true"></i>
+                    </button>
+                    <div x-show="packages" x-transition.opacity x-cloak class="menu-panel left-1/2 w-80 -translate-x-1/2">
+                        <p class="px-4 pb-2 pt-3 text-[10px] font-bold uppercase tracking-[.18em] text-[#8aa2b3]">Pilih paket, langsung pesan</p>
+                        @foreach($tours as $tour)
+                            <a href="{{ route('home', ['tour' => $tour->id]) }}#booking" class="menu-item justify-between">
+                                <span class="min-w-0">
+                                    <span class="block truncate">{{ $tour->name }}</span>
+                                    <span class="block text-[11px] font-medium text-[#6c8495]">{{ $tour->duration }}</span>
+                                </span>
+                                <span class="shrink-0 text-xs font-bold text-[#f06f13]">Rp {{ number_format($tour->price, 0, ',', '.') }}</span>
+                            </a>
+                        @endforeach
+                        <a href="#experiences" class="menu-item mt-1 border-t border-[#006aa6]/10 pt-3 text-[#006aa6]">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Lihat semua paket
+                        </a>
+                    </div>
+                </div>
                 <a class="nav-link" href="#story">Cerita kami</a>
                 <a class="nav-link" href="#reviews">Testimoni</a>
                 <a class="nav-link" href="#faq">FAQ</a>
             </div>
-            <a href="#booking" class="shrink-0 rounded-full border border-white/50 bg-white/10 px-3.5 py-2 text-[11px] font-semibold backdrop-blur transition hover:border-[#ff8a24] hover:bg-[#ff8a24] sm:px-5 sm:py-2.5 sm:text-sm"><span class="hidden sm:inline">Rencanakan trip</span><span class="sm:hidden">Booking</span> <i class="fa-solid fa-arrow-right ml-1.5 -rotate-45 sm:ml-2" aria-hidden="true"></i></a>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                @auth
+                    <div class="relative hidden lg:block" @click.outside="account = false">
+                        <button type="button" @click="account = !account" :aria-expanded="account ? 'true' : 'false'" class="flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-semibold backdrop-blur transition hover:border-white/50">
+                            <span class="grid size-8 place-items-center rounded-full bg-[#ff841f] text-xs font-bold">{{ Str::of(auth()->user()->name)->substr(0, 1)->upper() }}</span>
+                            <span class="max-w-28 truncate">{{ Str::of(auth()->user()->name)->before(' ') }}</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] transition" :class="account && 'rotate-180'" aria-hidden="true"></i>
+                        </button>
+                        <div x-show="account" x-transition.opacity x-cloak class="menu-panel right-0 w-60">
+                            <p class="truncate px-4 pb-2 pt-3 text-[11px] text-[#6c8495]">Masuk sebagai <b class="text-[#062d4b]">{{ auth()->user()->email }}</b></p>
+                            <a href="{{ route('customer.bookings.index') }}" class="menu-item"><i class="fa-regular fa-rectangle-list w-4" aria-hidden="true"></i> Booking saya</a>
+                            @if(auth()->user()->is_admin)
+                                <a href="{{ route('admin.dashboard') }}" class="menu-item"><i class="fa-solid fa-gauge-high w-4" aria-hidden="true"></i> Dashboard admin</a>
+                            @endif
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-[#006aa6]/10 pt-1">
+                                @csrf
+                                <button type="submit" class="menu-item w-full text-[#c2410c] hover:bg-orange-50 hover:text-[#9a3412]"><i class="fa-solid fa-arrow-right-from-bracket w-4" aria-hidden="true"></i> Keluar</button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn-ghost hidden lg:inline-flex"><i class="fa-regular fa-circle-user" aria-hidden="true"></i> Masuk</a>
+                @endauth
+
+                <a href="#booking" class="shrink-0 rounded-full bg-[#ff841f] px-3.5 py-2 text-[11px] font-bold shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-white hover:text-[#032b4f] sm:px-5 sm:py-2.5 sm:text-sm"><span class="hidden sm:inline">Pesan sekarang</span><span class="sm:hidden">Pesan</span> <i class="fa-solid fa-arrow-right ml-1.5 -rotate-45 sm:ml-2" aria-hidden="true"></i></a>
+
+                <button type="button" @click="mobile = !mobile" :aria-expanded="mobile ? 'true' : 'false'" aria-label="Buka menu navigasi" class="grid size-10 shrink-0 place-items-center rounded-full border border-white/40 bg-white/10 backdrop-blur transition hover:bg-white/20 lg:hidden">
+                    <i class="fa-solid text-sm" :class="mobile ? 'fa-xmark' : 'fa-bars'" aria-hidden="true"></i>
+                </button>
+            </div>
         </nav>
+
+        <div x-show="mobile" x-transition.opacity x-cloak class="lg:hidden">
+            <div class="site-wrap max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-white/10 pb-6 pt-4">
+                <p class="px-4 pb-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#ffad58]">Paket wisata</p>
+                @foreach($tours as $tour)
+                    <a href="{{ route('home', ['tour' => $tour->id]) }}#booking" class="menu-item-dark">
+                        <span class="min-w-0 truncate">{{ $tour->name }}</span>
+                        <span class="shrink-0 text-xs text-[#ffad58]">Rp {{ number_format($tour->price, 0, ',', '.') }}</span>
+                    </a>
+                @endforeach
+
+                <p class="mt-4 border-t border-white/10 px-4 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[.18em] text-[#ffad58]">Jelajahi</p>
+                @foreach([['#experiences', 'Semua paket'], ['#story', 'Cerita kami'], ['#reviews', 'Testimoni'], ['#faq', 'FAQ'], ['#contact', 'Kontak']] as $link)
+                    <a href="{{ $link[0] }}" @click="mobile = false" class="menu-item-dark">{{ $link[1] }} <i class="fa-solid fa-arrow-right -rotate-45 text-xs text-white/40" aria-hidden="true"></i></a>
+                @endforeach
+
+                <div class="mt-4 grid gap-2 border-t border-white/10 pt-4">
+                    @auth
+                        <a href="{{ route('customer.bookings.index') }}" class="menu-item-dark"><span><i class="fa-regular fa-rectangle-list mr-3" aria-hidden="true"></i>Booking saya</span></a>
+                        @if(auth()->user()->is_admin)
+                            <a href="{{ route('admin.dashboard') }}" class="menu-item-dark"><span><i class="fa-solid fa-gauge-high mr-3" aria-hidden="true"></i>Dashboard admin</span></a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="menu-item-dark w-full text-[#ffad58]"><span><i class="fa-solid fa-arrow-right-from-bracket mr-3" aria-hidden="true"></i>Keluar</span></button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="menu-item-dark"><span><i class="fa-regular fa-circle-user mr-3" aria-hidden="true"></i>Masuk</span></a>
+                        <a href="{{ route('register') }}" class="menu-item-dark"><span><i class="fa-solid fa-user-plus mr-3" aria-hidden="true"></i>Daftar akun</span></a>
+                    @endauth
+                </div>
+            </div>
+        </div>
     </header>
 
     <main>
@@ -76,9 +159,12 @@
                                     <p class="mb-2 text-xs uppercase tracking-[.16em] text-white/65">{{ $tour->duration }}</p>
                                     <h3 class="font-display text-2xl font-medium tracking-tight sm:text-3xl lg:text-4xl">{{ $tour->name }}</h3>
                                     <p class="mt-3 max-w-xl text-sm leading-6 text-white/70">{{ $tour->description }}</p>
-                                    <div class="mt-6 flex items-center justify-between border-t border-white/20 pt-5">
+                                    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-5">
                                         <p><span class="text-xs text-white/60">mulai dari</span><br><strong>Rp {{ number_format($tour->price, 0, ',', '.') }}</strong></p>
-                                        <a href="#booking" class="grid size-12 place-items-center rounded-full border border-white/40 text-xl transition group-hover:border-[#ff8a24] group-hover:bg-[#ff8a24]"><i class="fa-solid fa-arrow-right -rotate-45 text-base" aria-hidden="true"></i></a>
+                                        {{-- Memilih paket di form booking tanpa memuat ulang halaman; anchor tetap bekerja bila JS mati. --}}
+                                        <a x-data href="#booking" @click="Livewire.dispatch('select-tour', { tourId: {{ $tour->id }} })" class="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-5 py-3 text-xs font-bold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-[#ff8a24] hover:ring-[#ff8a24] sm:text-sm">
+                                            Pesan paket ini <i class="fa-solid fa-arrow-right -rotate-45 text-xs" aria-hidden="true"></i>
+                                        </a>
                                     </div>
                                 </div>
                             </div>

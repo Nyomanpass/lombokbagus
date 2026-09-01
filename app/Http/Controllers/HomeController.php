@@ -11,6 +11,6 @@ class HomeController extends Controller
      */
     public function __invoke()
     {
-        return view('home', ['tours' => Tour::query()->orderByDesc('is_featured')->get()]);
+        return view('home', ['tours' => Tour::query()->where('is_active', true)->orderByDesc('is_featured')->get()]);
     }
 }
