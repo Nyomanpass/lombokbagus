@@ -26,11 +26,30 @@
             </a>
             <div class="hidden items-center gap-8 text-sm font-medium md:flex">
                 <a class="nav-link font-bold" href="#snorkeling">About</a>
+                <a class="nav-link font-bold" href="#experiences">Paket wisata</a>
                 <a class="nav-link font-bold" href="#story">Story</a>
                 <a class="nav-link font-bold" href="#reviews">Testimony</a>
                 <a class="nav-link font-bold" href="#faq">FAQ</a>
             </div>
-            <a href="#booking" class="shrink-0 rounded-full border border-white/50 bg-white/10 px-3.5 py-2 text-[11px] font-semibold backdrop-blur transition hover:border-[#ff8a24] hover:bg-[#ff8a24] sm:px-5 sm:py-2.5 sm:text-sm"><span class="hidden sm:inline">Plan your trip</span><span class="sm:hidden">Booking</span> <i class="fa-solid fa-arrow-right ml-1.5 -rotate-45 sm:ml-2" aria-hidden="true"></i></a>
+            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                @auth
+                    <a href="{{ auth()->user()->is_admin ? route('admin.dashboard') : route('customer.bookings.index') }}" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-2 text-[11px] font-semibold text-white/90 backdrop-blur transition hover:border-white hover:bg-white/10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
+                        <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">{{ auth()->user()->is_admin ? 'Dashboard' : 'Booking saya' }}</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" aria-label="Keluar" class="grid size-9 place-items-center rounded-full border border-white/30 text-[11px] text-white/90 backdrop-blur transition hover:border-[#ff8a24] hover:bg-[#ff8a24] hover:text-white sm:size-10 sm:text-sm">
+                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3 py-2 text-[11px] font-semibold text-white/90 backdrop-blur transition hover:border-white hover:bg-white/10 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
+                        <i class="fa-regular fa-circle-user" aria-hidden="true"></i> Masuk
+                    </a>
+                @endauth
+                <a href="#booking" class="shrink-0 rounded-full border border-white/50 bg-white/10 px-3.5 py-2 text-[11px] font-semibold backdrop-blur transition hover:border-[#ff8a24] hover:bg-[#ff8a24] sm:px-5 sm:py-2.5 sm:text-sm"><span class="hidden sm:inline">Plan your trip</span><span class="sm:hidden">Booking</span> <i class="fa-solid fa-arrow-right ml-1.5 -rotate-45 sm:ml-2" aria-hidden="true"></i></a>
+            </div>
         </nav>
     </header>
 
@@ -360,6 +379,12 @@
                         @foreach([['Home','#home'],['About','#snorkeling'],['Story','#story'],['Testimony','#reviews'],['FAQ','#faq']] as $link)
                             <li><a href="{{ $link[1] }}" class="group inline-flex items-center gap-2 transition hover:text-white"><i class="fa-solid fa-chevron-right text-[10px] text-[#21c4e8] transition group-hover:translate-x-1" aria-hidden="true"></i>{{ $link[0] }}</a></li>
                         @endforeach
+                        @auth
+                            <li><a href="{{ auth()->user()->is_admin ? route('admin.dashboard') : route('customer.bookings.index') }}" class="group inline-flex items-center gap-2 transition hover:text-white"><i class="fa-solid fa-chevron-right text-[10px] text-[#21c4e8] transition group-hover:translate-x-1" aria-hidden="true"></i>{{ auth()->user()->is_admin ? 'Dashboard admin' : 'Booking saya' }}</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="group inline-flex items-center gap-2 transition hover:text-white"><i class="fa-solid fa-chevron-right text-[10px] text-[#21c4e8] transition group-hover:translate-x-1" aria-hidden="true"></i>Masuk</a></li>
+                            <li><a href="{{ route('register') }}" class="group inline-flex items-center gap-2 transition hover:text-white"><i class="fa-solid fa-chevron-right text-[10px] text-[#21c4e8] transition group-hover:translate-x-1" aria-hidden="true"></i>Daftar akun</a></li>
+                        @endauth
                     </ul>
                 </div>
 
